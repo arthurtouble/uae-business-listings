@@ -45,7 +45,13 @@ def raw_text(sp, root=None):
     return PERSONAL.sub('[removed]', '\n'.join(l for l in lines if l))[:12000]
 
 def save(name, obj):
+    if not obj:  # a site that blocked us or changed its pages: keep last week's file rather than wiping it
+        LOG.append(f'{name}: nothing came back, kept the previous file'); return
     (DATA / name).write_text(json.dumps(obj, ensure_ascii=False))
+    if name.startswith('bfs_scrape_') and obj:  # record which search lists were refreshed, and when
+        f = DATA / 'refreshed.json'
+        d = json.loads(f.read_text()) if f.exists() else {}
+        d[name] = time.strftime('%Y-%m-%d'); f.write_text(json.dumps(d, indent=1))
 
 def load(name):
     p = DATA / name
@@ -343,8 +349,11 @@ def site_se2invest():
     # se2invest renders in the browser from its public listing feed; read that feed.
     rows, page = [], 1
     while page < 30:
-        r = get(f'https://app.se2invest.ae/business-listing?page={page}')
-        if r is None or r.status_code != 200: break
+        for wait in (0, 30, 60, 120):  # the feed answers 403 for a while after a few quick pages: wait and ask again
+            time.sleep(wait)
+            r = get(f'https://app.se2invest.ae/business-listing?page={page}', pause=3)
+            if r is not None and r.status_code != 403: break
+        if r is None or r.status_code != 200: LOG.append(f'se2invest: stopped at page {page}'); break
         try: j = r.json()
         except ValueError: break
         items = j.get('data') if isinstance(j, dict) else j
@@ -353,7 +362,7 @@ def site_se2invest():
         for x in items:
             rows.append({'t': x.get('name'), 'u': f"https://se2invest.ae/business/{x.get('id')}/{str(x.get('name', '')).strip().lower().replace(' ', '-')}",
                          'price': x.get('askingPrice'), 'loc': x.get('location') or x.get('city') or '', 'rev': x.get('annualRevenue') or x.get('revenue'),
-                         'staff': x.get('employees') or x.get('staff'), 'id': x.get('id'), 'raw': {k: v for k, v in x.items() if not isinstance(v, (dict, list)) and not re.search(r'phone|email|mobile|user|contact', k, re.I)}})
+                         'staff': x.get('staffNumber') or x.get('employees') or x.get('staff'), 'listed': x.get('createdAt'), 'sold': x.get('soldOut'), 'id': x.get('id'), 'raw': {k: v for k, v in x.items() if not isinstance(v, (dict, list)) and not re.search(r'phone|email|mobile|user|contact', k, re.I)}})
         page += 1
         if isinstance(j, dict) and j.get('last_page') and page > j['last_page']: break
     if rows: save('bfs_scrape_10_se2invest.json', rows)

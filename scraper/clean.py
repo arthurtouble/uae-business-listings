@@ -406,8 +406,9 @@ for x in load('bfs_scrape_8_bizquartz.json'):
         listed=parse_date(x.get('created', '')), desc=x.get('desc', ''), url=x['u'], notes=[n] if n else [])
 
 for x in load('bfs_scrape_10_se2invest.json'):
-    add(src='se2invest.ae', title=x.get('t') or '', loc=x.get('loc') or '', price=money(x.get('price'))[0], rev=money(x.get('rev'))[0],
-        staff=toint(x.get('staff')) if str(x.get('staff') or '').strip().isdigit() else None, desc=x.get('text', '') or '', url=x['u'])
+    if x.get('sold'): continue
+    add(listed=x.get('listed') or '', src='se2invest.ae', title=x.get('t') or '', loc=x.get('loc') or '', price=money(x.get('price'))[0], rev=money(x.get('rev'))[0],
+        staff=toint(x.get('staff')) if str(x.get('staff') or '').strip().isdigit() and str(x.get('staff')) != '0' else None, desc=x.get('text', '') or '', url=x['u'])
 
 for x in load('bfs_scrape_9_sellanybiz_v2.json'):
     add(src='sellanybiz', title=x['t'], sector_src=x.get('sector', ''), sub=x.get('sector', ''), loc=x.get('loc', ''), price=money(x.get('price'))[0],
@@ -795,6 +796,7 @@ for g in groups.values():
         if o['listed'] and m['listed'] and o['listed'] < m['listed']: m['listed'] = o['listed']  # earliest date seen
     m['sources'] = ', '.join(dict.fromkeys(o['src'] for o in g))
     m['also'] = ' | '.join(o['url'] for o in g[1:])
+    m['also_src'] = [o['src'] for o in g[1:]]
     m['members'] = {o['i'] for o in g}
     for o in g: rep[o['i']] = m
     out.append(m)
@@ -818,17 +820,20 @@ TODAY = os.environ.get('RUN_DATE', _d.today().isoformat())
 state = json.load(open(STATE)) if STATE and os.path.exists(STATE) else {}
 BASELINE = min([v['first_seen'] for v in state.values()] or [TODAY])
 seen_now = set()
+def canon(u): return re.sub(r'(se2invest\.ae/business/\d+)/.*', r'\1', u)
+CANON = {canon(u): u for u in state}
 for r in out:
-    urls = [r['url']] + [u for u in r['also'].split(' | ') if u]
+    urls = [CANON.get(canon(u), u) for u in [r['url']] + [u for u in r['also'].split(' | ') if u]]
     prev = next((state[u] for u in urls if u in state), None)
     r['first_seen'] = prev['first_seen'] if prev else TODAY
     r['status'] = 'New this week' if (not prev and TODAY != BASELINE) else 'Active'
-    if prev and prev.get('price') and r['price'] and prev['price'] != r['price']:
+    if prev and prev.get('price') and r['price'] and abs(prev['price'] - r['price']) > 0.05 * prev['price']:  # moves under 5% are the sites' own currency conversion
         r['price_change'] = f"{prev['price']:,} → {r['price']:,} ({TODAY})"
     else:
         r['price_change'] = prev.get('price_change', '') if prev else ''
+    keep_price = prev['price'] if prev and prev.get('price') and r['price'] and not r['price_change'].endswith(f'({TODAY})') else r['price']
     for u in urls:
-        state[u] = {'first_seen': r['first_seen'], 'last_seen': TODAY, 'price': r['price'], 'price_change': r['price_change'], 'title': r['title']}
+        state[u] = {'first_seen': r['first_seen'], 'last_seen': TODAY, 'price': keep_price, 'price_change': r['price_change'], 'title': r['title']}
         seen_now.add(u)
 removed = [dict(title=v.get('title', ''), url=u, first_seen=v['first_seen'], last_seen=v['last_seen'], price=v.get('price'))
            for u, v in state.items() if u not in seen_now and not v.get('gone')]
@@ -837,6 +842,12 @@ for u, v in state.items():
 if STATE: json.dump(state, open(STATE, 'w'))
 json.dump(removed, open(OUT_DIR + 'removed_this_week.json', 'w'))
 
+SRC_FILE = {'businessesforsale.ae': 'bfs_scrape_0_businessesforsale_ae.json', 'uae.businessesforsale.com': 'bfs_scrape_1_businessesforsale.json',
+            'dubizzle': 'bfs_scrape_2_dubizzle.json', 'bxb.ae': 'bfs_scrape_3_bxb.json', 'tobuz': 'bfs_scrape_4_tobuz.json',
+            'uaebusinessforsale.ae': 'bfs_scrape_5_uaebusinessforsale.json', 'aceelites': 'bfs_scrape_6_aceelites_v2.json',
+            'smergers': 'bfs_scrape_7_smergers.json', 'bizquartz': 'bfs_scrape_8_bizquartz.json', 'sellanybiz': 'bfs_scrape_9_sellanybiz_v2.json',
+            'se2invest.ae': 'bfs_scrape_10_se2invest.json'}
+REFRESHED = json.load(open(D + 'refreshed.json')) if os.path.exists(D + 'refreshed.json') else {}
 out.sort(key=lambda r: (r['listed'] or '0000', r['price'] or 0), reverse=True)
 def rng(v):
     """'5 - 10' -> (5, 10); 7 -> (7, 7); '1-5 year(s)' -> (1, 5); '20 - 30 %' -> (20, 30)."""
@@ -863,6 +874,11 @@ for r in out:
     r['m_lo'] = lo / 100 if lo is not None else None
     r['m_hi'] = hi / 100 if hi is not None else None
     r['complete'] = sum(1 for f in KEYF if r.get(f) and (f != 'summary' or len(r['summary']) > 120))
+    for src in [r['src']] + r.get('also_src', []):
+        f = SRC_FILE.get(src)
+        when = REFRESHED.get(f) if f else None
+        if f and when and when < TODAY:
+            r['notes'].append(f'{src} not refreshed since {when}: the site blocks automated access from the cloud')
     r['notes_s'] = '; '.join(dict.fromkeys(n for n in r['notes'] if n))
     if r.get('more') and len(r['more']) > 1500: r['more'] = r['more'][:1497].rsplit(' ', 1)[0] + '…'
 
