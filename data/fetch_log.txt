@@ -1,0 +1,22 @@
+businessesforsale_ae: 222 listings, 0 new listing pages read
+bfs_ae: 6s
+businessesforsale_com: 679 listings, 13 new listing pages read
+bfs_com: 2s
+dubizzle: list status x
+dubizzle: 386 listings, 43 new listing pages read
+dubizzle: 0s
+bxb_pages: 337 listings, 0 new listing pages read
+bxb: 0s
+tobuz: 633 listings, 2 new listing pages read
+tobuz: 79s
+uaebusinessforsale: 66 listings, 66 new listing pages read
+uaebfs: 116s
+aceelites: 108 listings, 0 new listing pages read
+aceelites: 1s
+smergers: 1530 listings, 2 new listing pages read
+smergers: 223s
+bizquartz: 1592 listings, 0 new listing pages read
+bizquartz: 2s
+sellanybiz: 188 listings, 0 new listing pages read
+sellanybiz: 10s
+se2invest: 46s

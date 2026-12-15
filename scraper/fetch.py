@@ -8,7 +8,7 @@ so only new listings are opened each week.
 
 Usage: python fetch.py DATA_DIR [--sites a,b,c]
 """
-import json, re, sys, time, random, html
+import json, os, re, sys, time, random, html
 from pathlib import Path
 from urllib.parse import urljoin
 import requests
@@ -24,7 +24,28 @@ S.headers.update({'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Ap
 PERSONAL = re.compile(r'(@[a-z0-9.-]+\.[a-z]{2,})|(\+\d[\d\s-]{8,}\d)|(\b0\d{8,9}\b)', re.I)
 LOG = []
 
+# Sites that block the cloud are read in the Claude desktop app's browser (browser/harvest.js).
+# With HARVEST_DIR set, their pages come from the harvest_*.json files saved there, and any page
+# of theirs that is missing is listed in DATA/needed_urls.json for the next browser pass.
+BROWSER_HOSTS = ('uae.businessesforsale.com', 'dubizzle.com', 'app.bxb.ae', 'aceelites.com')
+HARVEST, NEEDED, IN_DETAILS = {}, [], [False]
+if os.environ.get('HARVEST_DIR'):
+    import glob as _g
+    for _f in sorted(_g.glob(os.path.join(os.environ['HARVEST_DIR'], 'harvest_*.json'))):
+        try: HARVEST.update(json.load(open(_f)))
+        except Exception: pass
+
+class _Page:
+    def __init__(self, url, text): self.url, self.text, self.status_code = url, text, 200
+    def json(self): return json.loads(self.text)
+
+def _browser_site(url): return any(h in url.split('/')[2] for h in BROWSER_HOSTS)
+
 def get(url, tries=6, pause=0.4):
+    if _browser_site(url):
+        if url in HARVEST: return _Page(url, HARVEST[url])
+        if IN_DETAILS[0] or url.endswith('.xml'): NEEDED.append(url)
+        return None
     for t in range(tries):
         try:
             r = S.get(url, timeout=30)
@@ -61,17 +82,20 @@ def details(site, urls, fn, conc_pause=0.5):
     """Fetch listing pages not already in the snapshot. fn(url, response) -> dict or None."""
     old = {e['u']: e for e in load(f'bfs_detail_{site}.json')}
     out, new = [], 0
+    IN_DETAILS[0] = True
     for u in urls:
-        if u in old and old[u].get('text', old[u].get('fields')):
+        if u in old and (old[u].get('text') or old[u].get('fields') or old[u].get('desc') or len(old[u]) > 4):
             out.append(old[u]); continue
         r = get(u, pause=conc_pause)
         if r is None or r.status_code != 200:
-            LOG.append(f'{site}: detail {getattr(r, "status_code", "x")} {u}'); continue
+            if not _browser_site(u): LOG.append(f'{site}: detail {getattr(r, "status_code", "x")} {u}')
+            continue
         try:
             e = fn(u, r)
             if e: out.append(e); new += 1
         except Exception as ex:
             LOG.append(f'{site}: parse error {u} {ex}')
+    IN_DETAILS[0] = False
     save(f'bfs_detail_{site}.json', out)
     LOG.append(f'{site}: {len(urls)} listings, {new} new listing pages read')
 
@@ -381,4 +405,7 @@ if __name__ == '__main__':
         LOG.append(f'{k}: {time.time() - t0:.0f}s')
         print(LOG[-1], flush=True)
     (DATA / 'fetch_log.txt').write_text('\n'.join(LOG))
+    need = {}
+    for u in dict.fromkeys(NEEDED): need.setdefault('/'.join(u.split('/')[:3]), []).append(u)
+    (DATA / 'needed_urls.json').write_text(json.dumps(need, indent=1))
     print('\n'.join(LOG))
