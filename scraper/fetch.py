@@ -399,6 +399,8 @@ if __name__ == '__main__':
     DATA.mkdir(parents=True, exist_ok=True)
     for k, f in SITES.items():
         if ONLY and k not in ONLY: continue
+        if k in ('bfs_com', 'dubizzle', 'bxb', 'aceelites') and not HARVEST and not ONLY:
+            continue  # read in the desktop app's browser instead (browser/collect.js + scraper/browser_merge.py)
         t0 = time.time()
         try: f()
         except Exception as ex: LOG.append(f'{k}: FAILED {type(ex).__name__}: {ex}')
