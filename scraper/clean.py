@@ -820,7 +820,9 @@ TODAY = os.environ.get('RUN_DATE', _d.today().isoformat())
 state = json.load(open(STATE)) if STATE and os.path.exists(STATE) else {}
 BASELINE = min([v['first_seen'] for v in state.values()] or [TODAY])
 seen_now = set()
-def canon(u): return re.sub(r'(se2invest\.ae/business/\d+)/.*', r'\1', u)
+def canon(u):   # dubizzle re-posts an ad under a new dated URL but keeps its id (the hex after '---')
+    u = re.sub(r'^https://\w+\.dubizzle\.com/.*---([0-9a-f]{32})/?$', r'dubizzle:\1', u)
+    return re.sub(r'(se2invest\.ae/business/\d+)/.*', r'\1', u)
 CANON = {canon(u): u for u in state}
 for r in out:
     urls = [CANON.get(canon(u), u) for u in [r['url']] + [u for u in r['also'].split(' | ') if u]]

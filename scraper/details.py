@@ -2,7 +2,8 @@
 import json, re, glob, html
 from collections import Counter
 
-D = '/mnt/user-data/uploads/Downloads/'
+import os
+D = os.environ.get('DATA_DIR', 'data').rstrip('/') + '/'   # the repo's data folder (was a fixed upload path)
 def load(name):
     f = sorted(glob.glob(D + name))
     return json.load(open(f[-1])) if f else []
