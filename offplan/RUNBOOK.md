@@ -5,7 +5,7 @@ never ask questions, never sign in anywhere, never try to get past a human check
 
 Sheet: https://claude.ai/artifact/VZ6BPRq1jRb4vSURqV8C8z (slug e73adff5-9fed-4e43-9098-06dad2aaedb3), workbook node
 9ce61e9a-4b6d, engine "workbook" (Claude Docs connector; read `guide` topic.sheets first). Tabs written here:
-"Shortlist (top 150)" A:X, "Projects handing over" A:L, "Agencies" A:H, and "Read me" A2. Leave "Desks & mortgage brokers" alone.
+"Shortlist (top 150)" A:Z (X Source, Y Score, Z Bayut link), "Projects handing over" A:L, "Agencies" A:H, and "Read me" A2. Leave "Desks & mortgage brokers" alone.
 
 Criteria (from the user, Dec 2026): 2-4 bed apartments, townhouses and villas, AED 1.5-8M, in Dubai projects handed over
 in the last 6 months or due by Sep 2027. Kept if the ad shows seller pressure (below OP, urgent, motivated, distress,
@@ -22,17 +22,19 @@ handover by Jun 2027 +1. Same unit from several agents or sites shows once.
 4. Read the result in parts: `__pfPart('shortlist', 0, 50)`, `(…, 50, 50)`, `(…, 100, 50)`, `__pfPart('projects', 0, 100)`,
    `__pfPart('agencies', 0, 60)`, and save them with the Write tool as offplan/out/pf.json:
    {"summary": …, "shortlist": [...], "projects": [...], "agencies": [...]} (copy the values exactly; no retyping by hand).
-5. Bayut and Dubizzle: if offplan/bayut_collect.js or offplan/dubizzle_collect.js exist, follow the instructions at the
-   top of each file the same way (their own site tab, their run and part functions) and save offplan/out/bayut.json and
-   offplan/out/dubizzle.json in the same shape. A site that fails is skipped and named in the report.
+5. Bayut: if offplan/bayut_collect.js exists, open a https://www.bayut.com/ tab first (its first load may show a 503 bot
+   check that clears by itself after a few seconds; if it does not clear, skip Bayut), paste the file, run
+   `__start('bayut', () => __bayutRun())`, `await __wait('bayut')` until done (15-20 minutes), read
+   `__bayutPart('shortlist', from, n)`, `('projects', …)`, `('agencies', …)` the same way, and save offplan/out/bayut.json.
+   Dubizzle has no script on purpose (most of its off-plan ads are the same Bayut ads, and bulk reads hit a captcha).
+   A site that fails is skipped and named in the report.
 6. Sheet: `readSheets` for each tab's filledRange (its last row) and `readCells` "Shortlist (top 150)" C2:C151 (last
    week's links, for the report). Then
    `python3 offplan/sheet_edits.py offplan/out <RUN_DATE> <shortlist last row> <projects last row> <agencies last row>`
    and send offplan/out/edits.json as the "edits" of one applyEdits (base = the revision just read), adding:
-   - writeCells "Shortlist (top 150)" X1 "Source" if X1 is blank;
    - writeCells "Read me" A2: "Source: Property Finder[, Bayut, Dubizzle] resale listings in Dubai projects handed over
      since <window start> or due by Sep 2027 (<listings> listings, <projects> projects), refreshed <RUN_DATE>."
-   If the update is refused for its base, read again and resend once. Read A1:X3 of the Shortlist to check it landed.
+   If the update is refused for its base, read again and resend once. Read A1:Z3 of the Shortlist to check it landed.
 7. Report in a few lines: listings read, projects, how many in the top 150 are new since last week (links not in last
    week's C column) with the 3 best of them (project, beds, asking AED, discount, link), how many dropped out, and any
    site not read. Discounts compare with asking prices, not sales: say to check DXB Interact before any offer.
