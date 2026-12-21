@@ -73,18 +73,23 @@
     log.push(`projects: ${projects.length} in Dubai, ${due.length} due ${from} to ${CFG.dueBy}, ${broad} skipped (filed under a whole community), ${inWin.length} read`);
 
     // 2. resale listings in those projects
-    const listings = [];
+    const byId = new Map();
     for (const pr of inWin) {
-      pr.n = 0;
       for (let pg = 1; pg <= CFG.maxListingPages; pg++) {
         const p = await get(searchUrl(pr.locId, pg, `&pf=${CFG.minPrice}&pt=${CFG.maxPrice}`));
         const sr = p && p.searchResult; if (!sr) { if (pg === 1) pr.unread = true; break; }
         const L = (sr.listings || []).filter(l => l.property).map(l => row(l.property))
           .filter(r => CFG.types.includes(r.type) && r.price >= CFG.minPrice && r.price <= CFG.maxPrice && CFG.beds.includes(r.beds));
-        L.forEach(r => { r.project = pr; listings.push(r); }); pr.n += L.length;
+        for (const r of L) {   // a listing can sit in two projects (a tower inside a sub-community): keep the deeper one
+          const depth = x => r.path.split('.').indexOf(String(x.locId));
+          const had = byId.get(r.id);
+          if (had && depth(had.project) >= depth(pr)) continue;
+          r.project = pr; byId.set(r.id, r);
+        }
         if (pg >= ((sr.meta || {}).page_count || 1)) break;
       }
     }
+    const listings = [...byId.values()];
     log.push(`resale listings in window: ${listings.length}; projects not readable: ${inWin.filter(p => p.unread).length}`);
 
     // 3. finished comparables: completed listings in the same community, type and beds (asking, not sold)
