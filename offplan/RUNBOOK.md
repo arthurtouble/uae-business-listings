@@ -28,7 +28,7 @@ handover by Jun 2027 +1. Same unit from several agents or sites shows once.
    `__bayutPart('shortlist', from, n)`, `('projects', …)`, `('agencies', …)` the same way, and save offplan/out/bayut.json.
    Dubizzle has no script on purpose (most of its off-plan ads are the same Bayut ads, and bulk reads hit a captcha).
    A site that fails is skipped and named in the report.
-6. Sheet: `readSheets` for each tab's filledRange (its last row) and `readCells` "Shortlist (top 150)" C2:C151 (last
+6. Sheet: `readSheets` for each tab's filledRange (its last row) and `readCells` "Shortlist (top 150)" C2:C<last row> (last
    week's links, for the report). Then
    `python3 offplan/sheet_edits.py offplan/out <RUN_DATE> <shortlist last row> <projects last row> <agencies last row>`
    and send offplan/out/edits.json as the "edits" of one applyEdits (base = the revision just read), adding:
