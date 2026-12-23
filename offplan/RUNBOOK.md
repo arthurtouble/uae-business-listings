@@ -73,7 +73,8 @@ A smaller result comes back as text: ask for it padded, as `({value: X, pad: 'x'
       delete the import. Formats: J:K and Q `0%`, M:P and U `#,##0`. "Read me" A18: the counts and date.
 9. Update /channel_private/desks/real-estate.md in project memory: the dated "For the next note" lines at the top (what is new
    and the best 3 units checked against sold prices, and what changed in the final payments tab), the current best units, what changed, and the refresh dates.
-10. Report in a few lines: listings read, projects, how many in the top 150 are new since last week (links not in last
+10. Report in the "For the next note" lines of that file, dated and with links, not as a message (the user reads one document
+   twice a day, written from it): listings read, projects, how many in the top 150 are new since last week (links not in last
    week's C column) with the 3 best that also sit below sold prices (project, beds, asking AED, gap to sold, sales behind
    it, link), how many dropped out, how many ask more than recent sales, and any site not read.
 
