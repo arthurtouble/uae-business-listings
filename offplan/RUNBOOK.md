@@ -6,7 +6,7 @@ never save anything on the Mac.
 
 Sheet: https://claude.ai/artifact/VZ6BPRq1jRb4vSURqV8C8z (slug e73adff5-9fed-4e43-9098-06dad2aaedb3), workbook node
 9ce61e9a-4b6d, engine "workbook" (Claude Docs connector; read `guide` topic.sheets and topic.sheets-import first). Tabs
-written here: "Shortlist (top 150)" A:AE, "Projects handing over" A:N, "Agencies" A:H, and "Read me" A2. Leave
+written here: "Shortlist (top 150)" A:AE, "Final payments due" A:AA, "Projects handing over" A:N, "Agencies" A:H, and "Read me" A2 and A18. Leave
 "Desks & mortgage brokers" and the rest of "Read me" alone.
 
 Criteria (from the user, Dec 2026): 2-4 bed apartments, townhouses and villas, AED 1.5-8M, in Dubai projects handed over
@@ -58,9 +58,25 @@ A smaller result comes back as text: ask for it padded, as `({value: X, pad: 'x'
    If the update is refused for its base, read again and resend once. Read A1:R4 to check it landed, and `list_assets` to
    check no upload is left.
 8. Number formats: Shortlist K:O and S:T `#,##0`, P and U `0%`; Projects I:L `#,##0`, M `0%`.
-9. Update /channel_private/desks/real-estate.md in project memory: the dated "For the next note" lines at the top (what is new
+9. Final payments due (projects where buyers owe 40% or more at or after handover), after the steps above, so that a failure
+   here never costs the main refresh:
+   a. Property Finder tab: paste offplan/handover_collect.js, `__start('plans', () => __hoPlans())` (about 15 minutes), save
+      `__hoOut('list')` as offplan/out/plans.json. Delete old dd_*.json and ads_*.json first.
+   b. `python3 offplan/handover.py offplan/out slugs`; on any https://datadubai.ae project page paste the same script,
+      `__start('dd', () => __ddRecord([...]))`, save in parts as dd_1.json, dd_2.json.
+   c. `python3 offplan/handover.py offplan/out pick`; in the Property Finder tab `__start('ads', () => __hoAds([...]))`, save in
+      parts as ads_1.json, ads_2.json… (each part under 250 KB of rows).
+   d. `python3 offplan/handover.py offplan/out table`. Portals sometimes swap "during construction" and "at handover". For a
+      new project in the top 15, or with over 60% at handover, check the plan with two web searches and add it to
+      offplan/handover_plans.json (and push that), then run this again.
+   e. Import handover.csv as "in_payments", then as in step 7: copyCells to A1 of "Final payments due", delete rows left over,
+      delete the import. Formats: J:K and Q `0%`, M:P and U `#,##0`. "Read me" A18: the counts and date.
+10. A deal pasted by the user: find the project's slug in dld_list.json or on datadubai.ae, save `await __ddDeal('<slug>')` as
+   offplan/out/deal.json, then `python3 offplan/deal.py offplan/out/deal.json --beds 2 --sqft 900 --price 2000000 --op 1900000
+   --paid 40`. Say how solid it is, what is owed at handover, and what is missing (unit's own sales, Oqood, NOC).
+11. Update /channel_private/desks/real-estate.md in project memory: the dated "For the next note" lines at the top (what is new
    and the best 3 units checked against sold prices), the current best units, what changed, and the refresh dates.
-10. Report in a few lines: listings read, projects, how many in the top 150 are new since last week (links not in last
+12. Report in a few lines: listings read, projects, how many in the top 150 are new since last week (links not in last
    week's C column) with the 3 best that also sit below sold prices (project, beds, asking AED, gap to sold, sales behind
    it, link), how many dropped out, how many ask more than recent sales, and any site not read.
 
