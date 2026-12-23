@@ -58,7 +58,7 @@ A smaller result comes back as text: ask for it padded, as `({value: X, pad: 'x'
    If the update is refused for its base, read again and resend once. Read A1:R4 to check it landed, and `list_assets` to
    check no upload is left.
 8. Number formats: Shortlist K:O and S:T `#,##0`, P and U `0%`; Projects I:L `#,##0`, M `0%`.
-9. Final payments due (projects where buyers owe 40% or more at or after handover), after the steps above, so that a failure
+8b. Final payments due (projects where buyers owe 40% or more at or after handover), after the steps above, so that a failure
    here never costs the main refresh:
    a. Property Finder tab: paste offplan/handover_collect.js, `__start('plans', () => __hoPlans())` (about 15 minutes), save
       `__hoOut('list')` as offplan/out/plans.json. Delete old dd_*.json and ads_*.json first.
@@ -71,14 +71,17 @@ A smaller result comes back as text: ask for it padded, as `({value: X, pad: 'x'
       offplan/handover_plans.json (and push that), then run this again.
    e. Import handover.csv as "in_payments", then as in step 7: copyCells to A1 of "Final payments due", delete rows left over,
       delete the import. Formats: J:K and Q `0%`, M:P and U `#,##0`. "Read me" A18: the counts and date.
-10. A deal pasted by the user: find the project's slug in dld_list.json or on datadubai.ae, save `await __ddDeal('<slug>')` as
-   offplan/out/deal.json, then `python3 offplan/deal.py offplan/out/deal.json --beds 2 --sqft 900 --price 2000000 --op 1900000
-   --paid 40`. Say how solid it is, what is owed at handover, and what is missing (unit's own sales, Oqood, NOC).
-11. Update /channel_private/desks/real-estate.md in project memory: the dated "For the next note" lines at the top (what is new
-   and the best 3 units checked against sold prices), the current best units, what changed, and the refresh dates.
-12. Report in a few lines: listings read, projects, how many in the top 150 are new since last week (links not in last
+9. Update /channel_private/desks/real-estate.md in project memory: the dated "For the next note" lines at the top (what is new
+   and the best 3 units checked against sold prices, and what changed in the final payments tab), the current best units, what changed, and the refresh dates.
+10. Report in a few lines: listings read, projects, how many in the top 150 are new since last week (links not in last
    week's C column) with the 3 best that also sit below sold prices (project, beds, asking AED, gap to sold, sales behind
    it, link), how many dropped out, how many ask more than recent sales, and any site not read.
 
 Rules: never contact an agent or seller, never store seller names, phones or emails (agency office contacts and agent
 names shown publicly on the listing are fine, as before). offplan/out/ is not committed.
+
+## A deal pasted by the user
+
+Find the project's slug in dld_list.json or on datadubai.ae, save `await __ddDeal('<slug>')` as
+offplan/out/deal.json, then `python3 offplan/deal.py offplan/out/deal.json --beds 2 --sqft 900 --price 2000000 --op 1900000
+--paid 40`. Say how solid it is, what is owed at handover, and what is missing (unit's own sales, Oqood, NOC).
