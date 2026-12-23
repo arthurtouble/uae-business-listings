@@ -11,9 +11,9 @@
 (() => {
   const SQM = 10.7639;
   const NOW = Date.now() / 1000;
-  const HANDOVER_MIN = Date.UTC(2026, 0, 1) / 1000;                 // same window as the Property Finder pull:
-  const HANDOVER_MAX = Date.UTC(2027, 8, 30, 23, 59) / 1000;      // projects due Jan 2026 to Sep 2027
-  const RECENT_MIN = NOW - 183 * 86400;                              // handed over in last ~6 months
+  const RECENT_MIN = NOW - 183 * 86400;                              // handed over in last ~6 months ...
+  const HANDOVER_MIN = RECENT_MIN;                                   // same window as pf_collect.js
+  const HANDOVER_MAX = Date.UTC(2027, 8, 30, 23, 59) / 1000;      // ... or due by Sep 2027
   const BONUS_BY = Date.UTC(2027, 5, 30, 23, 59) / 1000;             // handover by Jun 2027 -> +1
   const TOP_DEV = /emaar|meraas|nakheel|dubai properties|sobha|aldar|ellington|omniyat|dubai holding|select group|wasl/i; // same list as pf_collect.js
   const WORDING = [ // same labels as pf_collect.js; Bayut search results carry the ad title only

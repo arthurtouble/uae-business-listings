@@ -75,6 +75,7 @@
     // 2. resale listings in those projects
     const byId = new Map();
     for (const pr of inWin) {
+      window.__pfProg = 'listings ' + inWin.indexOf(pr) + '/' + inWin.length;
       for (let pg = 1; pg <= CFG.maxListingPages; pg++) {
         const p = await get(searchUrl(pr.locId, pg, `&pf=${CFG.minPrice}&pt=${CFG.maxPrice}`));
         const sr = p && p.searchResult; if (!sr) { if (pg === 1) pr.unread = true; break; }
@@ -96,6 +97,7 @@
     const comps = {}, projPaths = inWin.map(p => p.locId);
     const comms = [...new Set(listings.map(r => r.commId).filter(Boolean))];
     for (const c of comms) {
+      window.__pfProg = 'comparables ' + comms.indexOf(c) + '/' + comms.length;
       for (let pg = 1; pg <= CFG.compPages; pg++) {
         const p = await get(searchUrl(c, pg, '&cs=completed'));
         const sr = p && p.searchResult; if (!sr) break;
