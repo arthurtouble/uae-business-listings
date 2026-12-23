@@ -20,7 +20,7 @@ SHORT_HEAD = ["Rank", "Project", "Link", "Developer", "Handover", "Status", "Com
               "Latest DLD sale", "Finished median AED/sqft", "Finished comps (n)", "Discount %", "Seller wording", "Listed",
               "Agency", "Agent", "Same unit, other ads", "Agency phone", "Agency email", "Source", "Score", "Bayut ad (same unit)"]
 PROJ_HEAD = ["Project", "Developer", "Handover", "Status", "Community", "Resale listings AED 1.5-8M", "With distress wording",
-             "Shortlisted", "Median asking AED/sqft", "Sold AED/sqft (DLD, 12 mo)", "DLD sales (12 mo)",
+             "Shortlisted", "Median asking AED/sqft", "Sold AED/sqft (DLD, 12 mo)", "DLD flat sales (12 mo)",
              "Finished median AED/sqft", "Gap %", "Project page"]
 AG_HEAD = ["Agency", "Shortlisted listings", "Off-plan listings AED 1.5-8M", "Top communities", "Agents on shortlisted listings",
            "Office phone", "Email", "Property Finder page"]
