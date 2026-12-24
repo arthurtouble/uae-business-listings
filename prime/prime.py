@@ -220,6 +220,8 @@ def tables():
     for c, (i, *_) in zip(chosen, picks):              # Solaya is not finished, whatever the ad's label says
         if 'Solaya' in c[2]:
             c[7] = 'Off-plan resale'
+        if 'Serenia Living' in c[2]:                   # finished, though some ads still say off-plan
+            c[7] = 'Finished'
     rest = [e for e in ranked if e['id'] not in {p[0] for p in picks} and e['solid'] != 'Rough' and -.15 <= e['gap'] <= .25 and e['ask'] >= 8e6 and e['q'] >= 66
             and e['status'] != 'off_plan_primary'][:100]
     for name, rows in (('homes.csv', chosen), ('longer.csv', [row(e, n + 1) for n, e in enumerate(rest)])):
