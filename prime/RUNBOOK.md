@@ -35,7 +35,8 @@ of waiting in a loop.
    copyCells of each imported table to A1 of its tab, deleteRows left over below it, deleteSheet of the imports, "Read me" A2 and A4
    (dates and counts). Set the formats again if they are lost: prices and sizes `#,##0`, "Likely off asking" `0.0%`. Read back.
 10. Update /channel_private/desks/real-estate.md: dated "For the next note" lines with links (new homes worth a call, price cuts, homes
-    gone, new launches) and the refresh dates. No separate message to the user. Commit picks.json, launches.csv and any script fix.
+    gone, new launches) and the refresh dates. For each new pick add its WhatsApp link, exactly as the ad's page data gives it
+    (`property.contact_options`, type whatsapp; projects: `detailResult.contactOptions`). The user sends it himself: never open or send it. No separate message to the user. Commit picks.json, launches.csv and any script fix.
 
 How the estimate works, and what it misses, is in the "Read me" tab and in the comments of prime/prime.py. Change the rules on purpose,
 never to make one home look better.
