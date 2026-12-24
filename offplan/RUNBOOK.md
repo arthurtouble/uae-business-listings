@@ -1,5 +1,8 @@
 # Weekly refresh: Dubai handover resale tracker (off-plan resales near handover)
 
+**Retired on 24 December 2026**: the weekly refresh now follows prime/RUNBOOK.md. Only the last section, "A deal pasted by the user",
+is still in use.
+
 Run by a scheduled task in the STE Scout project, on the user's Mac (Claude desktop app open, built-in browser pane).
 No one is watching: never ask questions, never sign in anywhere, never try to get past a human check, captcha or block,
 never save anything on the Mac.
