@@ -3,10 +3,11 @@
 python3 prime.py         ->  out/ranked.json, every prime home with its estimate
 python3 prime.py tables  ->  out/homes.csv (the shortlist in picks.json) and out/longer.csv
 
-Inputs in out/: homes_*.json (one line per home), details_*.json (ad pages), adrec_*.json (Abu Dhabi registered sales).
+Inputs in out/: homes_*.json (one line per home), details_*.json (ad pages), adrec_*.json (Abu Dhabi registered
+sales, with who sold), fam_*.json (Dubai registered sales, with who sold). built.csv holds the last official site inspection of each project.
 """
 import csv, glob, json, os, re, statistics as st, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,15 +64,31 @@ def homes():
 
 
 def pool_dubai(details, found):
-    """Every registered sale shown on the ad pages, kept by building and by development. A page shows only the last five."""
-    pool = defaultdict(set)
+    """Registered sales (date, price, size, who sold), by building and by development. An ad page shows only the last five and not
+    who sold, so each is looked up in fam_*.json by date and price; the building names learned that way bring in its other 2026 sales."""
+    fam = [x for x in lines('fam_*.json') if x[3] and x[4] and x[5]]          # no bedrooms means a plot of land
+    seller, place = {}, {}
+    for x in fam:
+        seller[x[6], round(x[3])] = x[7]
+        place[x[6], round(x[3])] = x[0]
+    pool, names = defaultdict(set), defaultdict(Counter)
     for h in found:
         r, d = h[0], details.get(h[0][1])
         for s in (d[7] if d and d[1] else []):
             if s[1] and s[2]:
-                pool[r[6][-1]].add(tuple(s))
-                if len(r[6]) > 4:
-                    pool[r[6][-2]].add(tuple(s))
+                k = s[0], round(s[1])
+                for level in [r[6][-1]] + ([r[6][-2]] if len(r[6]) > 4 else []):
+                    pool[level].add((s[0], s[1], s[2], seller.get(k, '')))
+                    if k in place and abs(s[2] / next(x[4] for x in fam if (x[6], round(x[3])) == k) - 1) < .02:
+                        names[level][place[k]] += 1
+    by_place = defaultdict(list)
+    for x in fam:
+        by_place[x[0]].append((x[6], x[3], x[4], x[7]))
+    for level, c in names.items():
+        for name, n in c.items():
+            if n >= .3 * max(c.values()):
+                have = {(d, round(a)) for d, a, *_ in pool[level]}
+                pool[level] |= {t for t in by_place[name] if (t[0], round(t[1])) not in have}
     return pool
 
 
@@ -107,24 +124,32 @@ def abu_dhabi_sales(r, adrec):
         names = [best] if best and like(best) >= 0.6 else []
     villa, beds = r[2] in ('Villa', 'Townhouse'), min(int(r[3]) if str(r[3]).isdigit() else 9, 6)
     size = 8 if villa else 7                           # villa ads give the plot, apartment ads the home
-    return [(x[0], x[6] / (x[9] or 1), x[size]) for n in names for x in pool[n]
+    return [(x[0], x[6] / (x[9] or 1), x[size], {'secondary': 'Owner', 'primary': 'Developer'}.get(str(x[11]).lower(), '')) for n in names for x in pool[n]
             if x[size] and x[10] and not x[4].startswith('plot') and ('villa' in x[4]) == villa and BEDS.get(x[5], beds) in (beds, beds if beds < 6 else 6)]
 
 
 def comps(r, dubai, adrec):
-    """Registered sales of like-size homes in the last year: same building or frond (Dubai), same project (Abu Dhabi)."""
+    """Registered sales of like-size homes in the last year: same building or frond (Dubai), same project (Abu Dhabi).
+    Owner resales come first. A developer's own sales are at its price list, often on a payment plan, so they only fill in."""
     since = TODAY.replace(year=TODAY.year - 1).isoformat()
     if r[6][0] == 'Dubai':                             # the same floor plan first, then like sizes in the building, then the development
         tries = [(dubai[r[6][-1]], .02, 1), (dubai[r[6][-1]], .15, 1)] + ([(dubai[r[6][-2]], .15, 0)] if len(r[6]) > 4 else [])
     else:
         tries = [(abu_dhabi_sales(r, adrec), .05, 1), (abu_dhabi_sales(r, adrec), .15, 1)]
-    for source, near, same in tries:
-        s = [(d, a, z) for d, a, z in source if d >= since and abs(z / r[4] - 1) <= near]
+
+    def like(source, near):
+        s = [x for x in source if x[0] >= since and abs(x[2] / r[4] - 1) <= near]
         if len(s) >= 4:                                # drop part-shares, gifts and typing errors
-            m = st.median(a / z for _, a, z in s)
+            m = st.median(x[1] / x[2] for x in s)
             s = [x for x in s if .6 < x[1] / x[2] / m < 1.8]
-        if len(s) >= 3:
-            break
+        return s
+    found = [(like(source, near), near, same) for source, near, same in tries]
+    done = r[7].startswith('completed')                # in a finished building, a sale with no seller named is taken as an owner's
+    owner = [([x for x in s if x[3] == 'Owner' or done and not x[3]], near, same) for s, near, same in found]
+    s, near, same = next((t for t in owner if len(t[0]) >= 3), None) or next((t for t in owner if len(t[0]) == 2 and t[2]), None) \
+        or next((t for t in found if len(t[0]) >= 3), found[-1])
+    if same and not any(x[3] == 'Owner' for x in s):   # a single owner resale is still worth showing
+        s = list({*s, *owner[1][0]})
     # Port de La Mer and Balqis mix very different homes under one name.
     exact = same and near < .1 and r[6][-1] not in ('Port de La Mer', 'Balqis Residences')
     return sorted(s, reverse=True), exact
@@ -141,21 +166,26 @@ def estimate(r, c, exact, group):
     if high > ask * 1.03: push += .01; reasons.append(f'another agent asks AED {high/1e6:.1f}M')
     usual = ask * (1 - .065 - push)                    # Property Finder, Nov 2026: buyers paid 4.5 to 9% below the ask
     if not c:
-        return dict(value=None, target=usual, open=usual * .94, solid='Rough', n=0, reasons=reasons)
-    psf = [a / z for _, a, z in c]
+        return dict(value=None, target=usual, open=usual * .94, solid='Rough', n=0, owners=0, reasons=reasons)
+    psf = [a / z for _, a, z, _ in c]
     value = st.median(psf) * r[4]
     spread = (max(psf) - min(psf)) / st.median(psf) if len(psf) < 4 else (st.quantiles(psf, n=4)[2] - st.quantiles(psf, n=4)[0]) / st.median(psf)
     solid = 'Solid' if len(c) >= (3 if exact else 6) and spread <= (.15 if exact else .25) else 'Fair' if len(c) >= 3 and spread <= .45 else 'Rough'
     if solid == 'Solid' and (TODAY - date.fromisoformat(c[0][0])).days > 180:
         solid = 'Fair'                                 # prices are moving, so six months without a sale is not solid
+    owners = sum(x[3] == 'Owner' for x in c)
+    if owners < 2 and (not r[7].startswith('completed') or any(x[3] == 'Developer' for x in c)):
+        solid = 'Rough'                                # nobody but the developer has shown what these homes fetch
+    elif owners == 2 and solid == 'Solid':
+        solid = 'Fair'
     target = usual if value >= usual else max((usual + value) / 2, ask * .80)
-    d, a, z = c[0]                                     # a fresh sale of the same floor plan below that is the best argument there is
+    d, a, z, _ = c[0]                                     # a fresh sale of the same floor plan below that is the best argument there is
     if exact and (TODAY - date.fromisoformat(d)).days <= 75 and a / z * r[4] < target:
         target = max((target + a / z * r[4]) / 2, ask * .80)
         reasons.append(f'the last like sale was AED {a/1e6:.1f}M')
     if value > ask * 1.25:
         reasons.append('asks over 20% less than recent sales, so check it is real')
-    return dict(value=value, target=target, open=min(target * .94, max(value * .95, ask * .75)), solid=solid, n=len(c), spread=spread, exact=exact, sales=c[:6], reasons=reasons)
+    return dict(value=value, target=target, open=min(target * .94, max(value * .95, ask * .75)), solid=solid, n=len(c), owners=owners, spread=spread, exact=exact, sales=c[:6], reasons=reasons)
 
 
 def main():
@@ -193,7 +223,7 @@ def score(e):
 
 COLUMNS = ['Rank', 'City', 'Home', 'Type', 'Beds', 'Size (sq ft)', 'Size is', 'Status', 'Asking (AED)', 'Asking (USD)', 'Recent sales, middle price (AED)',
            'Likely price (AED)', 'Opening offer (AED)', 'Likely off asking', 'How solid', 'Like sales in 12 months', 'Why it made the list', 'What to check', 'Latest like sales',
-           'Days advertised', 'Listed by', 'Ad']
+           'Days advertised', 'Listed by', 'Ad', 'Of which owner resales', 'Built at last inspection']
 
 
 def tidy(name):
@@ -201,27 +231,34 @@ def tidy(name):
     return name.title() if name.isupper() and len(name) > 12 else name
 
 
+def built(e):
+    """The last official inspection of the project. It wins over the ad's own label, which is often wrong."""
+    rows = csv.DictReader(open(os.path.join(HERE, 'built.csv')))
+    x = next((x for x in rows if re.search(x['home'], e['place'] + ' / ' + e['area'])), None)
+    if x:
+        return 'Finished' if x['built'] == '100%' else 'Off-plan resale', f"{x['built']}, {x['inspected']}"
+    done = e['status'].startswith('completed')
+    return 'Finished' if done else 'Off-plan resale', 'Finished' if done else ''
+
+
 def row(e, rank, why='', check=''):
     r5 = lambda x: round(x / 5e4) * 50000 if x else ''
     villa = e['type'] in ('Villa', 'Townhouse')
     *_, up, leaf = [''] + e['place'].split(' / ')
     place = ', '.join(dict.fromkeys(p for p in (leaf, '' if up in leaf else up, e['area']) if p))
-    return [rank, e['city'], place, e['type'], e['beds'], round(e['size']), 'Plot' if villa else 'Home', 'Finished' if e['status'].startswith('completed') else 'Off-plan resale',
+    return [rank, e['city'], place, e['type'], e['beds'], round(e['size']), 'Plot' if villa else 'Home', built(e)[0],
             round(e['ask']), int(round(e['ask'] / 3.6725, -3)), r5(e['value']), r5(e['target']), r5(e['open']), round(1 - e['target'] / e['ask'], 3), e['solid'], e['n'], why, check,
-            '; '.join(f"{date.fromisoformat(d).strftime('%b %Y')}: {a/1e6:.1f}M" for d, a, _ in e.get('sales', [])[:4]),
-            (TODAY - date.fromisoformat(e['listed'])).days, tidy(e['agency']), e['url']]
+            '; '.join(f"{date.fromisoformat(d).strftime('%b %Y')}: {a/1e6:.1f}M{' ' + who.lower() if who else ''}" for d, a, _, who in e.get('sales', [])[:4]),
+            (TODAY - date.fromisoformat(e['listed'])).days, tidy(e['agency']), e['url'], e['owners'], built(e)[1]]
 
 
 def tables():
     """homes.csv: the hand-checked shortlist in picks.json. longer.csv: the next best that have sales to compare with."""
     ranked = json.load(open(os.path.join(OUT, 'ranked.json')))
     by_id, picks = {e['id']: e for e in ranked}, json.load(open(os.path.join(HERE, 'picks.json')))
-    chosen = [row(by_id[i], n + 1, why, check) for n, (i, why, check) in enumerate(picks)]
-    for c, (i, *_) in zip(chosen, picks):              # Solaya is not finished, whatever the ad's label says
-        if 'Solaya' in c[2]:
-            c[7] = 'Off-plan resale'
-        if 'Serenia Living' in c[2]:                   # finished, though some ads still say off-plan
-            c[7] = 'Finished'
+    for i, _, _, *fix in picks:                        # a hand-set estimate, where the sales need reading one by one
+        by_id[i].update(*fix)
+    chosen = [row(by_id[i], n + 1, why, check) for n, (i, why, check, *_) in enumerate(picks)]
     rest = [e for e in ranked if e['id'] not in {p[0] for p in picks} and e['solid'] != 'Rough' and -.15 <= e['gap'] <= .25 and e['ask'] >= 8e6 and e['q'] >= 66
             and e['status'] != 'off_plan_primary'][:100]
     for name, rows in (('homes.csv', chosen), ('longer.csv', [row(e, n + 1) for n, e in enumerate(rest)])):
