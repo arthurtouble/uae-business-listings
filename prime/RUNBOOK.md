@@ -41,8 +41,9 @@ of waiting in a loop.
    (dates and counts). Set the formats again if they are lost: prices and sizes `#,##0`, "Likely off asking" `0.0%`. Read back.
    Family estates (the user, 26 Dec 2026: a family estate on good land at a good price, in Emirates Hills, Dubai Hills, along the coast
    or in Abu Dhabi). On the Property Finder page also paste prime/pf_estates.js, `__start('estates', () => __estateRun())`, and save
-   `__primeOut('estates', 0)`... as estates_1.json... (1,375 ads on 26 Dec 2026). On famproperties.com read the villa communities named in
-   DUBAI in prime/estates.py with `__fam([...])`, keep this year's villa and plot sales of 8,000 sq ft or more, and save them as
+   `__primeOut('estates', 0)`... as estates_1.json... (1,375 ads on 26 Dec 2026). On famproperties.com run `__fam([...])` on
+   emirates-hills, dubai-hills, jumeirah-golf-estates, al-barari, the-oasis, tilal-al-ghaf, district-one-villas, district-one-west, eden-hills,
+   jumeirah-bay, pearl-jumeirah and meadows, keep this year's villa and plot sales of 8,000 sq ft or more, and save them as
    land_1.json... `python3 prime/estates.py` compares them. Read every ad in prime/estate_picks.json in full with `__estateDetails([paths])`
    (save as edetails_1.json), replace those gone or no longer good value, rewrite stale text, then `python3 prime/estates.py tables` writes
    estates.csv for the "Family estates" tab, A:Y, by the same import. An ad 25% or more under like sales is probably bait or a renovation.
