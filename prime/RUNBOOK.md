@@ -9,7 +9,7 @@ Prime, ideally waterfront or beachfront with open views, up to mansions, about $
 buyers paid and what a serious cash buyer could negotiate, not by the asking price. Nothing distressed.
 
 Sheet: https://claude.ai/artifact/VZ6BPRq1jRb4vSURqV8C8z (slug e73adff5-9fed-4e43-9098-06dad2aaedb3, workbook node 9ce61e9a-4b6d).
-Tabs written here: "Homes to pursue" A:X, "New projects" A:M, "Next 100 homes" A:V, "Read me" A2 and A4. Tabs named "Old ..." are
+Tabs written here: "Homes to pursue" A:X, "Family estates" A:Y, "New projects" A:M, "Next 100 homes" A:V, "Read me" A2, A4 and A5. Tabs named "Old ..." are
 hidden and no longer updated. Read the Claude Docs guide topic.sheets and topic.sheets-import first.
 
 The browser tool answers within 45 seconds: `__start` long work, then ask `await __wait(name)`. A result over about 60 KB is saved
@@ -37,8 +37,16 @@ of waiting in a loop.
 8. Look for new prime waterfront launches with two or three web searches, and check the ones in prime/launches.csv for changes in
    price, plan or availability. Every figure needs a page you opened. Update the file.
 9. Sheet: upload the three CSVs, import each as in_homes, in_projects, in_longer (one opId each), then one applyEdits on the latest revision:
-   copyCells of each imported table to A1 of its tab, deleteRows left over below it, deleteSheet of the imports, "Read me" A2 and A4
+   copyCells of each imported table to A1 of its tab, deleteRows left over below it, deleteSheet of the imports, "Read me" A2, A4 and A5
    (dates and counts). Set the formats again if they are lost: prices and sizes `#,##0`, "Likely off asking" `0.0%`. Read back.
+   Family estates (the user, 26 Dec 2026: a family estate on good land at a good price, in Emirates Hills, Dubai Hills, along the coast
+   or in Abu Dhabi). On the Property Finder page also paste prime/pf_estates.js, `__start('estates', () => __estateRun())`, and save
+   `__primeOut('estates', 0)`... as estates_1.json... (1,375 ads on 26 Dec 2026). On famproperties.com read the villa communities named in
+   DUBAI in prime/estates.py with `__fam([...])`, keep this year's villa and plot sales of 8,000 sq ft or more, and save them as
+   land_1.json... `python3 prime/estates.py` compares them. Read every ad in prime/estate_picks.json in full with `__estateDetails([paths])`
+   (save as edetails_1.json), replace those gone or no longer good value, rewrite stale text, then `python3 prime/estates.py tables` writes
+   estates.csv for the "Family estates" tab, A:Y, by the same import. An ad 25% or more under like sales is probably bait or a renovation.
+   Results go in /channel_private/desks/family-estates.md.
 10. Update /channel_private/desks/real-estate.md: dated "For the next note" lines with links (new homes worth a call, price cuts, homes
     gone, new launches) and the refresh dates. For each new pick add its WhatsApp link, exactly as the ad's page data gives it
     (`property.contact_options`, type whatsapp; projects: `detailResult.contactOptions`). The user sends it himself: never open or send it. No separate message to the user. Commit picks.json, launches.csv and any script fix.
