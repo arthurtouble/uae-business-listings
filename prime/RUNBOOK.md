@@ -31,6 +31,7 @@ Sales files (land_*, fam_*, adrec_*) must be in prime/out/. If they are missing,
    like sales, or it is rare enough to say why. Asking 25% or more under them is probably bait, unless it needs building work.
    The last item is the date first seen: today for a new home. A home reposted under a new number keeps its old id and date: if the
    old ad is gone, change the id and keep the date.
+   "why" and "check" are one or two short sentences each, in plain words (the user, 27 Dec 2026: far less text).
 4. Take out picks whose ad is gone, rewrite text that is no longer true, and keep about 10 to 20, best first.
 5. `python3 estates.py tables`. Read estates.json back after ten seconds. If anything changed besides the date, import out/estates.csv into
    the sheet: upload it, import it as in_estates, copyCells to "Family estates" A1, deleteRows left below it, deleteSheet of the import,
