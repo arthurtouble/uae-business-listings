@@ -54,6 +54,8 @@ Sales files (land_*, fam_*, adrec_*) must be in prime/out/. If they are missing,
 4. Run steps 2 to 6 of the daily check again on the new sales, without `new`.
 5. Update /channel_private/desks/real-estate.md (method and dates).
 
+An ad that says finished may not be. UNBUILT in estates.py lists places where nothing has been handed over: check it once a month.
+A launch that sold out keeps showing developer sales in the register for months, so check what is left before telling the user to ask.
 Developer sales are not resales. An unfinished home with fewer than two owner resales is always Rough, and its text says so.
 A home may be set by hand in estate_picks.json ({"target", "open", "solid"}): check each week that it still holds.
 Change the rules on purpose, never to make one home look better.

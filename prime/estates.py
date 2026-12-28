@@ -34,6 +34,7 @@ PLACES = ('Emirates Hills', 'Dubai Hills Estate', 'Palm Jebel Ali', 'Palm Jumeir
 PAGE = '/mnt/project-files/property/estates.json'
 PLACES_TEXT = 'Emirates Hills, Dubai Hills, Palm Jebel Ali, Palm Jumeirah, Pearl Jumeirah, Jumeirah Bay, Dubai Islands and the World Islands in Dubai. Saadiyat, Hudayriyat, Nurai and Ramhan in Abu Dhabi.'
 OWN_BEACH = ('Beach Collection', 'Coral Collection', 'Signature Villas', 'Garden Homes', 'Custom Villas', 'Jumeirah Bay Island', 'Pearl Jumeirah', 'HIDD Al Saadiyat', 'Nurai Resort', 'Water Villas', 'Bay Villas', 'Ramhan Island Villas')
+UNBUILT = ('Palm Jebel Ali', 'Al Hudayriat Island')      # nothing there has been handed over, whatever an ad says: check each month
 OPEN_JUMEIRAH = ('Pearl Jumeirah', 'Jumeirah Bay Island', 'La Mer', 'Port de La Mer', 'Jumeirah Asora Bay')      # the rest is closed to foreign buyers
 
 
@@ -44,8 +45,16 @@ def estate(x):
         and (x[5][1] != 'Jumeirah' or any(p.startswith(o) for p in x[5] for o in OPEN_JUMEIRAH))
 
 
+def listings():
+    out = P.lines('estates_*.json')
+    for x in out:
+        if x[5][1] in UNBUILT and x[6].startswith('completed'):
+            x[6] = 'off_plan'
+    return out
+
+
 def ads():
-    seen = {x[0]: x for x in P.lines('estates_*.json') if estate(x)}
+    seen = {x[0]: x for x in listings() if estate(x)}
     groups = defaultdict(list)
     for x in sorted(seen.values(), key=lambda x: x[4]):
         near = next((g for g in groups if g[0] == tuple(x[5]) and abs(g[1] / x[3] - 1) < .01), (tuple(x[5]), x[3]))
@@ -134,7 +143,7 @@ def new():
 def tables():
     by = {i: e for e in json.load(open(os.path.join(P.OUT, 'estates.json'))) for i in e['ids']}
     ad = {re.search(r'-(\d+)\.html', x[0])[1]: x for x in P.lines('edetails_*.json') if x[1]}
-    own = {x[0]: x for x in P.lines('estates_*.json')}     # the picked ad itself: its group may be led by another agent's
+    own = {x[0]: x for x in listings()}     # the picked ad itself: its group may be led by another agent's
     rows, page = [], []
     for n, (i, why, check, fix, first) in enumerate(json.load(open(os.path.join(P.HERE, 'estate_picks.json'))), 1):
         o = own[i]
