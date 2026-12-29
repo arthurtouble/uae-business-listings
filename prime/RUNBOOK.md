@@ -37,13 +37,15 @@ Sales files (land_*, fam_*, adrec_*) must be in prime/out/. If they are missing,
    Every home and launch needs a post in posts.json (the user, 29 Dec 2026: like a post on X, understood without clicking). 40 to 100
    words, two short paragraphs with a blank line between: what and where, how it compares with real sales, what to ask first. Never
    our likely price. Rewrite it when the price or a fact changes.
+   Each also needs a gist in gists.json (the user, 29 Dec 2026): 280 characters at most, all he sees before "Show more". The whole
+   point by itself: what it is, whether the price is good against real sales, what to ask. Don't repeat the title. Rewrite both together.
 4. Take out picks whose ad is gone (missing from the scan, or `is_available` false: a withdrawn ad's page still opens), rewrite text that is no longer true, and keep 20 to 25 the user has not judged yet, best first.
    Since 29 Dec 2026 the home page shows him two homes every three days, in list order, and he ticks or skips each. When fewer than
    15 are left, add the best supported ones from estates.json with the date first seen in seen_estates.json. Never pad with weak ones.
 5. `python3 estates.py tables`. Read estates.json back after ten seconds. If anything changed besides the date, import out/estates.csv into
    the sheet: upload it, import it as in_estates, copyCells to "Family estates" A1, deleteRows left below it, deleteSheet of the import,
    and update "Read me" A2 and A4. Prices and sizes show as `#,##0`, "Likely off asking" as `0.0%`.
-6. Commit estate_picks.json, posts.json and seen_estates.json. Update /channel_private/desks/family-estates.md only if the list changed.
+6. Commit estate_picks.json, posts.json, gists.json and seen_estates.json. Update /channel_private/desks/family-estates.md only if the list changed.
 7. The user's marks on homes are in the home page's database (artifact c99d2250-7daa-4580-93ac-39477599ab25, collection marks, ids
    home-<ad number>). Drop a home he skipped or marked "Not for me", never add it back, and learn from the pattern. For one he
    likes, do a deeper check: is it still for sale, recent sales, building progress, and what to ask the agent. Contact nobody.
