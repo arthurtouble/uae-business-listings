@@ -41,8 +41,10 @@ Sales files (land_*, fam_*, adrec_*) must be in prime/out/. If they are missing,
    decides it (size, how far built, the ask against past sales). It shows on the closed post under the title, so it does not repeat the
    title. A tap swaps it for the post, so the post must read on its own. Rewrite both when the price or a fact changes.
 4. Take out picks whose ad is gone (missing from the scan, or `is_available` false: a withdrawn ad's page still opens), rewrite text that is no longer true, and keep 20 to 25 the user has not judged yet, best first.
-   Since 29 Dec 2026 the home page shows him two homes every three days, in list order, and he ticks or skips each. When fewer than
-   15 are left, add the best supported ones from estates.json with the date first seen in seen_estates.json. Never pad with weak ones.
+   Since 29 Dec 2026 (14:57) every home and launch in the file appears in the user's For You feed at its first_seen date, new ones on
+   top. A changed ask, a home that becomes Ready, and a launch's new starting price or on_sale value bring the post back to the top. So
+   add a home or launch as soon as it passes the checks, with its post and summary, and rewrite both when a price or status changes.
+   first_seen is the date in seen_estates.json. Never pad with weak ones.
 5. `python3 estates.py tables`. Read estates.json back after ten seconds. If anything changed besides the date, import out/estates.csv into
    the sheet: upload it, import it as in_estates, copyCells to "Family estates" A1, deleteRows left below it, deleteSheet of the import,
    and update "Read me" A2 and A4. Prices and sizes show as `#,##0`, "Likely off asking" as `0.0%`.
