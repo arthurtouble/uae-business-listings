@@ -145,6 +145,7 @@ def tables():
     ad = {re.search(r'-(\d+)\.html', x[0])[1]: x for x in P.lines('edetails_*.json') if x[1]}
     own = {x[0]: x for x in listings()}     # the picked ad itself: its group may be led by another agent's
     rows, page = [], []
+    posts = json.load(open(os.path.join(P.HERE, 'posts.json')))      # what the user reads in the feed: 40 to 100 words
     for n, (i, why, check, fix, first) in enumerate(json.load(open(os.path.join(P.HERE, 'estate_picks.json'))), 1):
         o = own[i]
         e = {**by[i], 'beds': o[2], 'status': o[6], 'listed': o[7], 'agency': o[8], 'ask': ad[i][1], 'size': ad[i][3] or by[i]['size'], 'url': 'https://www.propertyfinder.ae' + ad[i][0].replace('https://www.propertyfinder.ae', ''), **fix}
@@ -154,17 +155,32 @@ def tables():
         rows.append([r[c] for c in COLUMNS])
         name = ', '.join(p for p in r['Home'].split(', ') if p != e['area']) or e['area']
         page.append(dict(id=i, name=name, area=e['area'], city=e['city'], status='Ready' if e['status'].startswith('completed') else 'Off-plan', beds=e['beds'], plot=round(e['size']),
-                         house=ad[i][2] or None, ask=e['ask'], likely=r['Likely price (AED)'], open=r['Opening offer (AED)'], solid=e['solid'], first_seen=first, why=why, check=check,
+                         house=ad[i][2] or None, ask=e['ask'], likely=r['Likely price (AED)'], open=r['Opening offer (AED)'], solid=e['solid'], first_seen=first, post=posts[i], why=why, check=check,
                          sales=r['Latest like sales'], ad=e['url'], wa=ad[i][8] or None, agent=r['Listed by']))
     with open(os.path.join(P.OUT, 'estates.csv'), 'w', newline='') as f:
         w = csv.writer(f); w.writerow(COLUMNS); w.writerows(rows)
     launches = [dict(id=re.sub(r'\W+', '-', r['Project'].lower()).strip('-'), name=r['Project'], area=r['Location'], city=r['City'], developer=r['Developer'], kind=r['Kind'],
                      **{'from': int(r['From (AED)']) if r['From (AED)'] else None}, due=r['Due'], plan=r['Payment plan'], first_seen=r['First seen'], on_sale=r['On sale now'],
                      paid=r['What buyers have actually paid'], view=r['What to do'], source=r['Source']) for r in csv.DictReader(open(os.path.join(P.HERE, 'launches.csv')))]
+    for l in launches:
+        l['post'] = posts[l['id']]
     os.makedirs(os.path.dirname(PAGE), exist_ok=True)
     json.dump(dict(asof=P.TODAY.isoformat(), places=PLACES_TEXT, estates=page, launches=launches), open(PAGE, 'w'), indent=1, ensure_ascii=False)
     print(len(rows), 'estates and', len(launches), 'launches written')
 
 
+def same():
+    """Registered sales of the same plot size (within 0.6%) in the same place, for every pick. A plot size is nearly a fingerprint:
+    it can show what this very home sold for. Read it before writing a home up."""
+    word = {'Emirates Hills': 'Emirates Hills', 'Dubai Hills Estate': 'Hadaeq|Dubai Hills', 'Jumeirah': 'Pearl', 'Al Hudayriat Island': 'Hidayr', 'Saadiyat Island': 'aadiyat'}
+    book = {(x[0], x[3], x[4], x[6], x[7]) for f in ('fam_*.json', 'land_*.json') for x in P.lines(f)}
+    book |= {(x[1] + ' ' + x[3], x[6], x[8], x[0], f'{x[11]}, house {x[7]}') for x in P.lines('adrec_*.json') if x[8]}
+    for e in json.load(open(PAGE))['estates']:
+        print(e['id'], e['area'], e['name'], e['plot'], 'house', e['house'], 'asks', e['ask'])
+        for s in sorted(book, key=lambda s: s[3], reverse=True):
+            if re.search(word.get(e['area'], e['area']), s[0]) and abs(s[2] / e['plot'] - 1) < .006:
+                print('    ', *s)
+
+
 if __name__ == '__main__':
-    {'tables': tables, 'new': new}.get(' '.join(sys.argv[1:]), main)()
+    {'tables': tables, 'new': new, 'same': same}.get(' '.join(sys.argv[1:]), main)()
