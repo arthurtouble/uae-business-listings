@@ -40,7 +40,7 @@ Sales files (land_*, fam_*, adrec_*) must be in prime/out/. If they are missing,
    Each also needs a summary in summaries.json (the user, 29 Dec 2026, 14:45): one or two sentences, 200 characters at most, with what
    decides it (size, how far built, the ask against past sales). It shows on the closed post under the title, so it does not repeat the
    title. A tap swaps it for the post, so the post must read on its own. Rewrite both when the price or a fact changes.
-4. Take out picks whose ad is gone (missing from the scan, or `is_available` false: a withdrawn ad's page still opens), rewrite text that is no longer true, and keep 20 to 25 the user has not judged yet, best first.
+4. Take out picks whose ad is gone (missing from the scan, or `is_available` false: a withdrawn ad's page still opens), rewrite text that is no longer true, and keep the list best first. No fixed count.
    Since 29 Dec 2026 (14:57) every home and launch in the file appears in the user's For You feed at its first_seen date, new ones on
    top. A changed ask, a home that becomes Ready, and a launch's new starting price or on_sale value bring the post back to the top. So
    add a home or launch as soon as it passes the checks, with its post and summary, and rewrite both when a price or status changes.
