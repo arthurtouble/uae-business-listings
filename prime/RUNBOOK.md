@@ -50,7 +50,7 @@ Sales files (land_*, fam_*, adrec_*) must be in prime/out/. If they are missing,
    and update "Read me" A2 and A4. Prices and sizes show as `#,##0`, "Likely off asking" as `0.0%`.
 6. Commit estate_picks.json, posts.json, summaries.json and seen_estates.json. Update /channel_private/desks/family-estates.md only if the list changed.
 7. The user's marks on homes are in the home page's database (artifact c99d2250-7daa-4580-93ac-39477599ab25, collection marks, ids
-   home-<ad number>). Drop a home he skipped or marked "Not for me", never add it back, and learn from the pattern. For one he
+   home-<ad number>). Drop a home he skipped or marked "Not for me", add it to rejected.json with its other ads (a repost under a new number counts too), never add it back, and learn from the pattern. For one he
    likes, do a deeper check: is it still for sale, recent sales, building progress, and what to ask the agent. Contact nobody.
 
 ## Mondays, after the daily check

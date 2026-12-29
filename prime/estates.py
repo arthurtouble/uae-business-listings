@@ -146,9 +146,11 @@ def tables():
     own = {x[0]: x for x in listings()}     # the picked ad itself: its group may be led by another agent's
     rows, page = [], []
     posts = json.load(open(os.path.join(P.HERE, 'posts.json')))      # what the user reads in the feed: 40 to 100 words
+    no = {i for k, v in json.load(open(os.path.join(P.HERE, 'rejected.json'))).items() for i in [k, *v['other_ads']]}      # Not for me: never add back
     summaries = json.load(open(os.path.join(P.HERE, 'summaries.json')))      # the closed post: one or two sentences, 200 characters at most
     assert not (bad := [i for i, t in summaries.items() if len(t) > 200]), bad
     for n, (i, why, check, fix, first) in enumerate(json.load(open(os.path.join(P.HERE, 'estate_picks.json'))), 1):
+        assert not no & set(by[i]['ids']), f'{i} is a home the user turned down'
         o = own[i]
         e = {**by[i], 'beds': o[2], 'status': o[6], 'listed': o[7], 'agency': o[8], 'ask': ad[i][1], 'size': ad[i][3] or by[i]['size'], 'url': 'https://www.propertyfinder.ae' + ad[i][0].replace('https://www.propertyfinder.ae', ''), **fix}
         r = dict(zip(P.COLUMNS, P.row(e, n, why, check)))
