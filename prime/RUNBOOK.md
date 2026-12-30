@@ -52,6 +52,10 @@ Sales files (land_*, fam_*, adrec_*) must be in prime/out/. If they are missing,
 7. The user's marks on homes are in the home page's database (artifact c99d2250-7daa-4580-93ac-39477599ab25, collection marks, ids
    home-<ad number>). Drop a home he skipped or marked "Not for me", add it to rejected.json with its other ads (a repost under a new number counts too), never add it back, and learn from the pattern. For one he
    likes, do a deeper check: is it still for sale, recent sales, building progress, and what to ask the agent. Contact nobody.
+   To find what a Dubai home itself last sold for: `/en/transactions/buy/dubai/<sector slug>?period=5y&page=N` on propertyfinder.ae lists plot,
+   house size, beds and price of each registered sale (`__NEXT_DATA__`, `list.transactionList`; use `rent` for leases). Same plot, house and beds
+   as the ad is the same home; a similar plot with another house size is not. Read the ad's photos too: they show roads, condition and
+   computer-made rooms that the text leaves out.
 
 ## Mondays, after the daily check
 
