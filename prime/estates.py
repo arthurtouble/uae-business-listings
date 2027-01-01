@@ -149,10 +149,14 @@ def tables():
     no = {i for k, v in json.load(open(os.path.join(P.HERE, 'rejected.json'))).items() for i in [k, *v['other_ads']]}      # Not for me: never add back
     summaries = json.load(open(os.path.join(P.HERE, 'summaries.json')))      # the closed post: one or two sentences, 200 characters at most
     assert not (bad := [i for i, t in summaries.items() if len(t) > 200]), bad
+    book = sales()
     for n, (i, why, check, fix, first) in enumerate(json.load(open(os.path.join(P.HERE, 'estate_picks.json'))), 1):
         assert not no & set(by[i]['ids']), f'{i} is a home the user turned down'
         o = own[i]
         e = {**by[i], 'beds': o[2], 'status': o[6], 'listed': o[7], 'agency': o[8], 'ask': ad[i][1], 'size': ad[i][3] or by[i]['size'], 'url': 'https://www.propertyfinder.ae' + ad[i][0].replace('https://www.propertyfinder.ae', ''), **fix}
+        if e['area'] == 'Palm Jumeirah':                  # like sales are pooled over fronds, so name the frond of each
+            frond = {(x[1], x[2], x[3]): m[0] for x in book['Dubai'] if (m := re.search(r'Frond \w', x[0]))}
+            e['sales'] = [(d, a, size, ' '.join(t for t in (who, frond.get((d, a, size), '')) if t)) for d, a, size, who in e['sales']]
         r = dict(zip(P.COLUMNS, P.row(e, n, why, check)))
         r.update({'Plot (sq ft)': round(e['size']), 'House (sq ft)': fix.get('house') or ad[i][2] or '', 'Asking per sq ft of plot': round(e['ask'] / e['size']),
                   'Recent sales per sq ft of plot': round(e['value'] / e['size']) if e['value'] else '', 'WhatsApp': ad[i][8] or ''})

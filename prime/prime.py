@@ -248,7 +248,7 @@ def row(e, rank, why='', check=''):
     place = ', '.join(dict.fromkeys(p for p in (leaf, '' if up in leaf else up, e['area']) if p))
     return [rank, e['city'], place, e['type'], e['beds'], round(e['size']), 'Plot' if villa else 'Home', built(e)[0],
             round(e['ask']), int(round(e['ask'] / 3.6725, -3)), r5(e['value']), r5(e['target']), r5(e['open']), round(1 - e['target'] / e['ask'], 3), e['solid'], e['n'], why, check,
-            '; '.join(f"{date.fromisoformat(d).strftime('%b %Y')}: {a/1e6:.1f}M{' ' + who.lower() if who else ''}" for d, a, _, who in e.get('sales', [])[:4]),
+            '; '.join(f"{date.fromisoformat(d).strftime('%b %Y')}: {a/1e6:.1f}M{' ' + who[0].lower() + who[1:] if who else ''}" for d, a, _, who in e.get('sales', [])[:4]),
             (TODAY - date.fromisoformat(e['listed'])).days, tidy(e['agency']), e['url'], e['owners'], built(e)[1]]
 
 
