@@ -154,12 +154,12 @@ def tables():
         o = own[i]
         e = {**by[i], 'beds': o[2], 'status': o[6], 'listed': o[7], 'agency': o[8], 'ask': ad[i][1], 'size': ad[i][3] or by[i]['size'], 'url': 'https://www.propertyfinder.ae' + ad[i][0].replace('https://www.propertyfinder.ae', ''), **fix}
         r = dict(zip(P.COLUMNS, P.row(e, n, why, check)))
-        r.update({'Plot (sq ft)': round(e['size']), 'House (sq ft)': ad[i][2] or '', 'Asking per sq ft of plot': round(e['ask'] / e['size']),
+        r.update({'Plot (sq ft)': round(e['size']), 'House (sq ft)': fix.get('house') or ad[i][2] or '', 'Asking per sq ft of plot': round(e['ask'] / e['size']),
                   'Recent sales per sq ft of plot': round(e['value'] / e['size']) if e['value'] else '', 'WhatsApp': ad[i][8] or ''})
         rows.append([r[c] for c in COLUMNS])
         name = ', '.join(p for p in r['Home'].split(', ') if p != e['area']) or e['area']
         page.append(dict(id=i, name=name, area=e['area'], city=e['city'], status='Ready' if e['status'].startswith('completed') else 'Off-plan', beds=e['beds'], plot=round(e['size']),
-                         house=ad[i][2] or None, ask=e['ask'], likely=r['Likely price (AED)'], open=r['Opening offer (AED)'], solid=e['solid'], first_seen=first, summary=summaries[i], post=posts[i], why=why, check=check,
+                         house=fix.get('house') or ad[i][2] or None, ask=e['ask'], likely=r['Likely price (AED)'], open=r['Opening offer (AED)'], solid=e['solid'], first_seen=first, summary=summaries[i], post=posts[i], why=why, check=check,
                          sales=r['Latest like sales'], ad=e['url'], wa=ad[i][8] or None, agent=r['Listed by']))
     with open(os.path.join(P.OUT, 'estates.csv'), 'w', newline='') as f:
         w = csv.writer(f); w.writerow(COLUMNS); w.writerows(rows)
